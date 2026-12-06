@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}WeatherLog — записи{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>Добавить запись</h2>
+  <form action="/add" method="post" class="grid">
+    <label>Город <input name="city" required maxlength="120" /></label>
+    <label>Температура (°C) <input name="temperature" type="number" step="0.1" min="-90" max="60" required /></label>
+    <label>Влажность (%) <input name="humidity" type="number" min="0" max="100" required /></label>
+    <label>Описание <input name="description" maxlength="255" /></label>
+    <button type="submit">Добавить</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Записи ({{ records|length }})</h2>
+  {% if records %}
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Город</th><th>Темп.</th><th>Влаж.</th><th>Описание</th><th>Создано</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.city }}</td>
+        <td>{{ '%.1f'|format(r.temperature) }} °C</td>
+        <td>{{ r.humidity }} %</td>
+        <td>{{ r.description }}</td>
+        <td>{{ r.created_at }}</td>
+        <td class="actions">
+          <a class="btn" href="/edit/{{ r.id }}">✏️</a>
+          <form action="/delete/{{ r.id }}" method="post" onsubmit="return confirm('Удалить запись?')">
+            <button class="btn danger" type="submit">🗑</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">Записей пока нет. Добавьте первую!</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Активность по дням</h2>
+  <ul style="list-style-type: none; padding: 0;">
+    {% for day, count in chart %}
+      <li style="margin-bottom: 8px;">
+        <strong>{{ day }}:</strong> 
+        <span style="display: inline-block; height: 16px; background-color: #4d6bfe; width: {{ count * 20 }}px; min-width: 20px; border-radius: 4px;"></span>
+        {{ count }} записей
+      </li>
+    {% else %}
+      <li class="empty">Нет данных для графика</li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% endblock %}
